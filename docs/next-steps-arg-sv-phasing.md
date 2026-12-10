@@ -93,6 +93,33 @@ difference distribution reported. If the difference is small, windows stay usabl
 scans and ages get a documented correction; if it is large, per-chromosome becomes canonical
 for anything age-based. **Effort: 2–4 days, mostly unattended compute.**
 
+### WP2a — Resolution budget: which loci can be phased at all (done, 2026-10-26)
+
+`likegt-hapmatch` needs **>=20 informative sites per flank** for >=95% assignment accuracy
+(measured on simulated calls: 120/120 correct at 20, 40, 80 and 160 markers; ~61% at 10; every
+call AMBIGUOUS at 5 while rank-1 ordering stays correct). Sequencing error is irrelevant above
+that threshold, so **marker count is the binding constraint, not data quality**.
+
+`analysis/flank_marker_budget.py` counts usable markers (MAC>=5, segdup-masked) in the +-20 kb
+flanks of each of the 265 loci, using the delivered ARG as the panel proxy:
+
+| status | loci |
+|---|---|
+| OK (>=20 in both flanks) | **203 / 265** |
+| MARGINAL (10-19) | 28 |
+| INSUFFICIENT (<10) | 34 |
+
+Median min-flank marker count: 34. All 12 loci behind the 13 ROBUST risers are OK, but of the
+39 screen passes 25 are OK, 6 MARGINAL and 8 INSUFFICIENT (FBXO22, GOLGA6L4, RGPD1, POLR2J2,
+HILPDA, RABGEF1, MLXIPL, NUTM2G) - for those the flank-based assignment cannot adjudicate the
+call and that belongs in the text, not a footnote.
+
+Method caveat, found and fixed: counting from the single chunk covering a locus's midpoint
+truncates any flank that crosses a chunk boundary. Eight loci were misclassified by this,
+including HLA-A (379/0 -> 379/121, INSUFFICIENT -> OK); they were recomputed across chunk
+boundaries. Loci with a genuine zero flank (TRIM49C, POTEH, ALG1L2) sit in masked or uncovered
+ground, not in the chunk-boundary artifact class.
+
 ### WP2 — Modern phasing, route A: anchor and mosaic (part of gate G2)
 
 **Aim.** Attach each SV call to the specific panel haplotypes that carry it, using HPRC v2
